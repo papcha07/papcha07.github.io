@@ -288,10 +288,30 @@ function card(r){
 function sheetHead(title){
   return `<div class="sheet-head"><h2 id="sheet-title">${title}</h2><button class="icon-button" data-close aria-label="Закрыть">${icon('close')}</button></div>`;
 }
+// Measure the unconstrained recipe, never the height of the scroll area.
+function sizeRecipeSheet(){
+  if(!sheet.open||modal?.type!=='recipe')return;
+  const view=window.visualViewport;
+  const natural=['.sheet-head','.recipe-content','.sheet-actions']
+    .reduce((sum,selector)=>sum+sheet.querySelector(selector).getBoundingClientRect().height,0);
+  sheet.style.setProperty('--recipe-height',Math.ceil(natural)+'px');
+  sheet.style.setProperty('--visible-height',(view?.height||window.innerHeight)+'px');
+  sheet.style.setProperty('--visible-top',(view?.offsetTop||0)+'px');
+}
+const recipeSizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(sizeRecipeSheet):null;
 function openSheet(){
+  const recipe=modal.type==='recipe';
+  sheet.classList.toggle('recipe-sheet',recipe);
   if(!sheet.open)sheet.showModal();
   else sheet.querySelector('[data-close]')?.focus();
   document.body.classList.add('locked');
+  if(recipe){
+    sizeRecipeSheet();
+    recipeSizeObserver?.observe(sheet.querySelector('.recipe-content'));
+    window.addEventListener('resize',sizeRecipeSheet);
+    window.visualViewport?.addEventListener('resize',sizeRecipeSheet);
+    window.visualViewport?.addEventListener('scroll',sizeRecipeSheet);
+  }
 }
 function showFilters(){
   modal={type:'filters',categories:new Set(selected)};
@@ -310,10 +330,10 @@ function showRecipe(r,inGame=false){
   }
   modal={type:'recipe',r,size:i,inGame,compare:false};
   sheet.innerHTML=sheetHead(inGame&&!game.done?'Подсказка':'Техкарта')+`
-    <div class="sheet-scroll">
+    <div class="sheet-scroll"><div class="recipe-content">
       <div class="sheet-id">${photo(r)}<div><small>${r.category}</small><h2>${r.name}</h2></div></div>
       <div id="sheet-body"></div>
-    </div>
+    </div></div>
     <div class="sheet-actions"><button class="btn primary" ${inGame?'data-close':'id="from-recipe"'}></button></div>`;
   updateRecipe();openSheet();
 }
@@ -376,6 +396,10 @@ function confirmNew(fn){
   openSheet();
 }
 function closeSheet(){
+  recipeSizeObserver?.disconnect();
+  window.removeEventListener('resize',sizeRecipeSheet);
+  window.visualViewport?.removeEventListener('resize',sizeRecipeSheet);
+  window.visualViewport?.removeEventListener('scroll',sizeRecipeSheet);
   if(sheet.open)sheet.close();
   document.body.classList.remove('locked');
   modal=null;
@@ -411,7 +435,7 @@ sheet.addEventListener('click',e=>{
     if('portion' in d||b.id==='compare'){
       const selector=b.id===''?'[data-portion="'+d.portion+'"]':'#compare';
       if(b.id==='compare')modal.compare=!modal.compare;else modal.size=Number(d.portion);
-      updateRecipe();sheet.querySelector(selector)?.focus({preventScroll:true});
+      updateRecipe();sizeRecipeSheet();sheet.querySelector(selector)?.focus({preventScroll:true});
     }
     if(b.id==='from-recipe'){
       const {r,size}=modal;closeSheet();

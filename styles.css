@@ -343,7 +343,9 @@ dialog::backdrop{background:#15241ec2;opacity:.72;backdrop-filter:blur(4px)}
 .sheet-head{border-bottom:1px solid var(--border)}
 .sheet-head h2{font-size:21px}
 .sheet-head button{background:var(--soft);width:40px;height:40px;min-height:40px;box-shadow:none;border-radius:50%}
-.sheet-scroll{padding:0 24px 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1}
+.sheet-scroll{padding:0 24px 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;flex:1 1 auto}
+.recipe-content{display:flow-root;padding-bottom:20px}
+.recipe-sheet .sheet-scroll{padding-bottom:0}
 .side-filters{padding-top:10px}
 .sheet-actions{border-top:1px solid var(--border);background:var(--paper)}
 .sheet-actions .primary{flex:1}
@@ -473,7 +475,7 @@ summary{cursor:pointer;padding:8px 0}
   .result-btns{flex-direction:column;width:100%}
 }
 @media(max-width:555px){
-  dialog:not(:has(#sheet-body)){border-radius:24px 24px 0 0;margin:auto 0 0;width:100%;max-width:100%;max-height:93dvh}
+  dialog:not(.recipe-sheet){border-radius:24px 24px 0 0;margin:auto 0 0;width:100%;max-width:100%;max-height:93dvh}
   .sheet-head,.sheet-actions{padding:12px 18px}
   .sheet-head h2{font-size:20px}
   .sheet-scroll{padding-inline:18px}
@@ -492,19 +494,26 @@ summary{cursor:pointer;padding:8px 0}
   .ten .indicator .ico{width:10px;height:10px}
   .ten .ingredient[aria-pressed=false] .indicator{display:none}
 }
-@media(max-width:555px), (max-height:500px) and (pointer:coarse){
-  dialog:has(#sheet-body){
+@media(max-width:600px), (max-height:520px) and (pointer:coarse){
+  #sheet.recipe-sheet[open]{
     --top-gap:max(12px,env(safe-area-inset-top,0px));
     --bottom-gap:max(12px,env(safe-area-inset-bottom,0px));
     --side-gap:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-    position:fixed;inset:var(--top-gap) var(--side-gap) var(--bottom-gap);margin:auto;
-    width:min(530px,100% - 2 * var(--side-gap));max-width:100%;height:fit-content;
-    max-height:calc(100vh - var(--top-gap) - var(--bottom-gap));
-    max-height:calc(100dvh - var(--top-gap) - var(--bottom-gap));
-    border-radius:20px;
+    --room:calc(var(--visible-height,100vh) - var(--top-gap) - var(--bottom-gap));
+    --panel:min(var(--room),var(--recipe-height,var(--room)));
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+    position:fixed;inset:auto var(--side-gap);margin:0 auto;
+    top:calc(var(--visible-top,0px) + var(--top-gap) + (var(--room) - var(--panel)) / 2);
+    width:min(530px,100% - 2 * var(--side-gap));max-width:100%;
+    height:var(--panel);max-height:var(--room);border-radius:20px;
   }
-  .sheet-scroll:has(#sheet-body){flex:0 1 auto;min-height:0;overflow-y:auto;overflow-wrap:anywhere}
-  .sheet-scroll:has(#sheet-body) + .sheet-actions{padding-block:12px}
+  .recipe-sheet .sheet-scroll{min-width:0;overflow-y:auto;overflow-wrap:anywhere;touch-action:pan-y pinch-zoom}
+  .recipe-sheet .sheet-actions{padding-block:12px}
+  .recipe-sheet .sheet-id{margin-block:12px;gap:12px}
+  .recipe-sheet .sheet-id .photo{width:76px}
+  .recipe-sheet .subheading{margin-block:12px 4px}
+  .recipe-sheet .hint-row{padding-block:6px}
+  .recipe-content{padding-bottom:12px}
   .sheet-id>div,.hint-row>span:not(.art){min-width:0}
 }
 @media(max-width:365px){
@@ -686,7 +695,6 @@ progress::-moz-progress-bar{background:var(--green)}
   .options button{padding:12px;gap:10px}
   .setup h3{font-size:16px}
   .volumes button{font-size:13px;padding-inline:12px}
-  .sheet-scroll{min-height:0}
   .score{gap:10px}
   .score b{font-size:13px}
   .history .photo{width:47px}
