@@ -473,7 +473,7 @@ summary{cursor:pointer;padding:8px 0}
   .result-btns{flex-direction:column;width:100%}
 }
 @media(max-width:555px){
-  dialog{border-radius:24px 24px 0 0;margin:auto 0 0;width:100%;max-width:100%;max-height:93dvh}
+  dialog:not(:has(#sheet-body)){border-radius:24px 24px 0 0;margin:auto 0 0;width:100%;max-width:100%;max-height:93dvh}
   .sheet-head,.sheet-actions{padding:12px 18px}
   .sheet-head h2{font-size:20px}
   .sheet-scroll{padding-inline:18px}
@@ -491,6 +491,21 @@ summary{cursor:pointer;padding:8px 0}
   .ten .indicator{top:3px;right:3px;width:13px;height:13px}
   .ten .indicator .ico{width:10px;height:10px}
   .ten .ingredient[aria-pressed=false] .indicator{display:none}
+}
+@media(max-width:555px), (max-height:500px) and (pointer:coarse){
+  dialog:has(#sheet-body){
+    --top-gap:max(12px,env(safe-area-inset-top,0px));
+    --bottom-gap:max(12px,env(safe-area-inset-bottom,0px));
+    --side-gap:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+    position:fixed;inset:var(--top-gap) var(--side-gap) var(--bottom-gap);margin:auto;
+    width:min(530px,100% - 2 * var(--side-gap));max-width:100%;height:fit-content;
+    max-height:calc(100vh - var(--top-gap) - var(--bottom-gap));
+    max-height:calc(100dvh - var(--top-gap) - var(--bottom-gap));
+    border-radius:20px;
+  }
+  .sheet-scroll:has(#sheet-body){flex:0 1 auto;min-height:0;overflow-y:auto;overflow-wrap:anywhere}
+  .sheet-scroll:has(#sheet-body) + .sheet-actions{padding-block:12px}
+  .sheet-id>div,.hint-row>span:not(.art){min-width:0}
 }
 @media(max-width:365px){
   .session{padding-inline:10px}
